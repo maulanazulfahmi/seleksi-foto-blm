@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BALADA SELECT — Platform Seleksi Foto &amp; Editing | Balada Media</title>
+  <meta name="description" content="Platform seleksi foto privat, manajemen editing, dan pengiriman hasil akhir profesional oleh Balada Media. Terintegrasi Google Drive API v3 &amp; Lightroom Workflow." />
+  <meta property="og:title" content="BALADA SELECT — Balada Media" />
+  <meta property="og:description" content="Buka galeri foto privat Anda, pilih foto favorit sesuai kuota, dan unduh hasil akhir beresolusi tinggi dengan aman." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0C111B" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            bgPrimary: '#0C111B',
+            bgSecondary: '#151D2B',
+            surface: '#1C2738',
+            accent: '#7699C7',
+            highlight: '#DCE6F4',
+            success: '#36B37E',
+            warning: '#E9AD52',
+            textMain: '#F5F7FA',
+            textMuted: '#A0ACBC',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0C111B; color: #F5F7FA; }
+    .glass {
+      background: rgba(21, 29, 43, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(118, 153, 199, 0.14);
+    }
+    .glass-card {
+      background: rgba(28, 39, 56, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(220, 230, 244, 0.08);
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(118, 153, 199, 0.35);
+      transform: translateY(-2px);
+    }
+    details summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-accent/30 selection:text-highlight">
+
+  <!-- ==================== VIEW 1: LANDING PAGE ==================== -->
+  <div id="landingView">
+  <!-- ==================== NAVBAR ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-lg bg-surface border border-accent/30 flex items-center justify-center text-accent group-hover:border-accent transition-colors">
+          <i data-lucide="aperture" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <span class="block text-sm sm:text-base font-semibold tracking-[0.14em] text-textMain">BALADA SELECT</span>
+          <span class="block text-[10px] tracking-[0.2em] text-textMuted uppercase">by Balada Media</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm text-textMuted">
+        <a href="#workflow" class="hover:text-textMain transition-colors">Cara Kerja</a>
+        <a href="#features" class="hover:text-textMain transition-colors">Keunggulan</a>
+        <a href="#faq" class="hover:text-textMain transition-colors">FAQ</a>
+      </nav>
+
+      <div class="hidden sm:flex items-center gap-3">
+        <button onclick="openModal('loginModal')" class="px-4 py-2 text-sm font-medium text-highlight hover:text-white transition-colors">
+          Login Tim
+        </button>
+        <button onclick="openModal('clientModal')" class="px-4 py-2.5 text-sm font-medium rounded-lg bg-accent text-bgPrimary hover:bg-highlight transition-colors flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4"></i>
+          Akses Klien
+        </button>
+      </div>
+
+      <button id="mobileMenuBtn" class="md:hidden p-2 rounded-lg text-textMuted hover:text-textMain hover:bg-surface/60" aria-label="Buka Menu">
+        <i data-lucide="menu" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden bg-bgSecondary border-b border-white/10 px-4 pt-2 pb-5 space-y-3">
+      <a href="#workflow" onclick="toggleMobileMenu()" class="block py-2 text-sm text-textMuted hover:text-textMain">Cara Kerja</a>
+      <a href="#features" onclick="toggleMobileMenu()" class="block py-2 text-sm text-textMuted hover:text-textMain">Keunggulan</a>
+      <a href="#faq" onclick="toggleMobileMenu()" class="block py-2 text-sm text-textMuted hover:text-textMain">FAQ</a>
+      <div class="pt-3 border-t border-white/10 flex flex-col gap-2">
+        <button onclick="openModal('loginModal'); toggleMobileMenu()" class="w-full py-2.5 text-sm font-medium rounded-lg border border-white/15 text-textMain">Login Admin / Editor</button>
+        <button onclick="openModal('clientModal'); toggleMobileMenu()" class="w-full py-2.5 text-sm font-medium rounded-lg bg-accent text-bgPrimary">Akses Galeri Klien</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== HERO ==================== -->
+    <section class="relative pt-32 pb-20 sm:pt-44 sm:pb-28 overflow-hidden">
+      <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[480px] rounded-full bg-accent/10 blur-[120px]"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface/80 border border-accent/25 text-xs font-medium text-highlight mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-success"></span>
+          Platform Resmi Balada Media
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-textMain leading-[1.12] max-w-4xl mx-auto">
+          Pilih Foto Favorit Anda dengan Cepat, Privat &amp; Terorganisir.
+        </h1>
+
+        <p class="mt-6 text-base sm:text-lg text-textMuted leading-relaxed max-w-2xl mx-auto">
+          Dari sesi pemotretan hingga pengiriman hasil akhir. <strong class="text-highlight font-medium">BALADA SELECT</strong> menghubungkan galeri klien, Google Drive, dan tim editor dalam satu alur kerja profesional.
+        </p>
+
+        <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button onclick="openModal('clientModal')" class="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-accent text-bgPrimary font-semibold text-sm hover:bg-highlight transition-colors flex items-center justify-center gap-2">
+            <i data-lucide="folder-open" class="w-4 h-4"></i>
+            Buka Galeri dengan Token
+          </button>
+          <a href="#workflow" class="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-surface border border-white/10 text-textMain font-medium text-sm hover:border-accent/50 transition-colors flex items-center justify-center gap-2">
+            Pelajari Alur Kerja
+            <i data-lucide="arrow-down" class="w-4 h-4 text-accent"></i>
+          </a>
+        </div>
+
+        <!-- Trust Highlights -->
+        <div class="mt-16 grid grid-cols-2 sm:grid-cols-4 gap-6 pt-10 border-t border-white/10 max-w-4xl mx-auto">
+          <div>
+            <p class="text-2xl sm:text-3xl font-semibold text-textMain">Privat</p>
+            <p class="text-xs text-textMuted mt-1">Token Unik per Klien</p>
+          </div>
+          <div>
+            <p class="text-2xl sm:text-3xl font-semibold text-textMain">Real-Time</p>
+            <p class="text-xs text-textMuted mt-1">Simpan Pilihan Otomatis</p>
+          </div>
+          <div>
+            <p class="text-2xl sm:text-3xl font-semibold text-textMain">Drive v3</p>
+            <p class="text-xs text-textMuted mt-1">Original Aman di Cloud</p>
+          </div>
+          <div>
+            <p class="text-2xl sm:text-3xl font-semibold text-textMain">HD Final</p>
+            <p class="text-xs text-textMuted mt-1">Unduh Aman &amp; Cepat</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WORKFLOW ==================== -->
+    <section id="workflow" class="py-20 sm:py-28 bg-bgSecondary/50 border-y border-white/5">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-14">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Alur Kerja</p>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-semibold text-textMain">Empat Langkah Sederhana</h2>
+          <p class="mt-3 text-sm sm:text-base text-textMuted">Dirancang agar klien dan tim produksi dapat bekerja tanpa kebingungan daftar file manual.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="glass-card rounded-xl p-6">
+            <span class="inline-flex w-10 h-10 rounded-lg bg-surface border border-accent/25 items-center justify-center text-sm font-semibold text-accent mb-5">01</span>
+            <h3 class="text-lg font-medium text-textMain">Terima Link Privat</h3>
+            <p class="mt-2 text-sm text-textMuted leading-relaxed">Klien menerima tautan galeri unik langsung melalui WhatsApp atau email dari Balada Media.</p>
+          </div>
+          <div class="glass-card rounded-xl p-6">
+            <span class="inline-flex w-10 h-10 rounded-lg bg-surface border border-accent/25 items-center justify-center text-sm font-semibold text-accent mb-5">02</span>
+            <h3 class="text-lg font-medium text-textMain">Pilih Foto Favorit</h3>
+            <p class="mt-2 text-sm text-textMuted leading-relaxed">Telusuri foto dengan lightbox jernih, pantau kuota paket, lalu klik kirim untuk mengunci seleksi.</p>
+          </div>
+          <div class="glass-card rounded-xl p-6">
+            <span class="inline-flex w-10 h-10 rounded-lg bg-surface border border-accent/25 items-center justify-center text-sm font-semibold text-accent mb-5">03</span>
+            <h3 class="text-lg font-medium text-textMain">Proses Editing</h3>
+            <p class="mt-2 text-sm text-textMuted leading-relaxed">Tim editor menerima manifest file ID akurat dan langsung memproses foto asli di Adobe Lightroom.</p>
+          </div>
+          <div class="glass-card rounded-xl p-6">
+            <span class="inline-flex w-10 h-10 rounded-lg bg-surface border border-accent/25 items-center justify-center text-sm font-semibold text-accent mb-5">04</span>
+            <h3 class="text-lg font-medium text-textMain">Unduh Hasil Akhir</h3>
+            <p class="mt-2 text-sm text-textMuted leading-relaxed">Setelah disetujui, klien dapat mengunduh seluruh foto hasil akhir beresolusi tinggi melalui link yang sama.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FEATURES ==================== -->
+    <section id="features" class="py-20 sm:py-28">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Keunggulan</p>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-semibold text-textMain">Standar Baru Manajemen Foto</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-card rounded-2xl p-7">
+            <div class="w-10 h-10 rounded-lg bg-accent/15 text-accent flex items-center justify-center mb-5">
+              <i data-lucide="shield-check" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-textMain">Keamanan File Terjaga</h3>
+            <p class="mt-2 text-sm text-textMuted leading-relaxed">File asli (RAW) tetap tersimpan di Google Drive vendor. Klien hanya mengakses pratinjau teroptimasi dan tautan unduhan terproteksi.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-7">
+            <div class="w-10 h-10 rounded-lg bg-success/15 text-success flex items-center justify-center mb-5">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-textMain">Mode Seleksi Fleksibel</h3>
+            <p class="mt-2 text-sm text-textMuted leading-relaxed">Mendukung mode <em>Limited</em> (sesuai kuota paket) dan <em>Unlimited</em> dengan validasi otomatis dari server.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-7">
+            <div class="w-10 h-10 rounded-lg bg-warning/15 text-warning flex items-center justify-center mb-5">
+              <i data-lucide="smartphone" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-textMain">Nyaman di Semua Perangkat</h3>
+            <p class="mt-2 text-sm text-textMuted leading-relaxed">Antarmuka responsif dan cepat dibuka dari ponsel, tablet, maupun desktop tanpa perlu instalasi aplikasi tambahan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FAQ ==================== -->
+    <section id="faq" class="py-20 bg-bgSecondary/40 border-t border-white/5">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-12">
+          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">FAQ</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-semibold text-textMain">Pertanyaan yang Sering Diajukan</h2>
+        </div>
+
+        <div class="space-y-3">
+          <details class="glass rounded-xl p-5 group">
+            <summary class="flex items-center justify-between cursor-pointer text-sm font-medium text-textMain list-none">
+              <span>Apakah klien perlu membuat akun untuk memilih foto?</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-accent group-open:rotate-180 transition-transform"></i>
+            </summary>
+            <p class="mt-3 text-sm text-textMuted leading-relaxed">Tidak perlu. Klien cukup membuka tautan privat atau memasukkan token proyek yang dikirimkan oleh tim Balada Media.</p>
+          </details>
+          <details class="glass rounded-xl p-5 group">
+            <summary class="flex items-center justify-between cursor-pointer text-sm font-medium text-textMain list-none">
+              <span>Apakah pilihan foto hilang jika browser ditutup?</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-accent group-open:rotate-180 transition-transform"></i>
+            </summary>
+            <p class="mt-3 text-sm text-textMuted leading-relaxed">Tidak. Setiap foto yang dipilih otomatis tersimpan ke server sehingga klien bisa melanjutkannya kapan saja sebelum batas waktu selesai.</p>
+          </details>
+          <details class="glass rounded-xl p-5 group">
+            <summary class="flex items-center justify-between cursor-pointer text-sm font-medium text-textMain list-none">
+              <span>Di mana saya bisa mengunduh foto yang sudah selesai diedit?</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-accent group-open:rotate-180 transition-transform"></i>
+            </summary>
+            <p class="mt-3 text-sm text-textMuted leading-relaxed">Foto hasil akhir akan tersedia pada tautan privat yang sama di tab <strong>Hasil Akhir (Delivery)</strong> lengkap dengan opsi unduh per foto atau sekaligus.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FINAL CTA ==================== -->
+    <section class="py-20 sm:py-24">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="glass rounded-2xl p-8 sm:p-14 text-center border border-accent/20">
+          <h2 class="text-2xl sm:text-4xl font-semibold text-textMain">Siap Mengakses Proyek Anda?</h2>
+          <p class="mt-3 text-sm sm:text-base text-textMuted max-w-xl mx-auto">Masukkan token proyek klien Anda atau masuk ke dashboard internal Balada Media.</p>
+          <div class="mt-8 flex flex-col sm:flex-row justify-center gap-4">
+            <button onclick="openModal('clientModal')" class="px-7 py-3.5 rounded-lg bg-accent text-bgPrimary font-semibold text-sm hover:bg-highlight transition-colors">
+              Buka Galeri Klien
+            </button>
+            <button onclick="openModal('loginModal')" class="px-7 py-3.5 rounded-lg bg-surface border border-white/15 text-textMain font-medium text-sm hover:border-accent/50 transition-colors">
+              Login Admin / Editor
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-white/5 py-10 bg-bgSecondary/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-textMuted">
+      <div class="flex items-center gap-2">
+        <i data-lucide="aperture" class="w-4 h-4 text-accent"></i>
+        <span>&copy; 2026 <strong class="text-textMain">BALADA SELECT</strong> — Balada Media.</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="mailto:maulanazulfahmi026@gmail.com" class="hover:text-textMain transition-colors">Hubungi Admin</a>
+        <a href="#faq" class="hover:text-textMain transition-colors">Bantuan</a>
+      </div>
+    </div>
+  </footer>
+  </div> <!-- END #landingView -->
+
+  <!-- ==================== VIEW 2: ADMIN / EDITOR DASHBOARD (SPA) ==================== -->
+  <div id="dashboardView" class="hidden min-h-screen flex flex-col bg-bgPrimary text-textMain">
+    <header class="sticky top-0 z-40 h-16 glass border-b border-white/5 px-4 sm:px-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="switchAppView('landing')" class="w-9 h-9 rounded-lg bg-surface border border-accent/30 flex items-center justify-center text-accent hover:border-accent" title="Kembali ke Landing Page">
+          <i data-lucide="aperture" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold tracking-[0.12em] truncate">BALADA SELECT — <span id="dashRoleLabel" class="text-accent">ADMIN</span></p>
+          <p id="dashUserEmail" class="text-[11px] text-textMuted truncate">maulanazulfahmi026@gmail.com</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button onclick="toggleDashRole()" class="px-3 py-1.5 rounded-lg bg-surface border border-white/15 text-xs font-medium text-highlight hover:border-accent">
+          Ganti ke <span id="dashSwitchTarget">Editor</span>
+        </button>
+        <button onclick="switchAppView('landing')" class="px-3 py-1.5 rounded-lg bg-bgSecondary border border-white/10 text-xs text-textMuted hover:text-textMain flex items-center gap-1.5">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Keluar</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass rounded-xl p-4 sm:p-5">
+          <p class="text-xs text-textMuted mb-1">Proyek Aktif</p>
+          <p class="text-2xl font-semibold text-textMain">12</p>
+        </div>
+        <div class="glass rounded-xl p-4 sm:p-5">
+          <p class="text-xs text-textMuted mb-1">Menunggu Seleksi</p>
+          <p class="text-2xl font-semibold text-warning">4</p>
+        </div>
+        <div class="glass rounded-xl p-4 sm:p-5">
+          <p class="text-xs text-textMuted mb-1">Proses Editing</p>
+          <p class="text-2xl font-semibold text-accent">5</p>
+        </div>
+        <div class="glass rounded-xl p-4 sm:p-5">
+          <p class="text-xs text-textMuted mb-1">Selesai / Delivered</p>
+          <p class="text-2xl font-semibold text-success">28</p>
+        </div>
+      </div>
+
+      <div class="glass rounded-2xl overflow-hidden">
+        <div class="p-5 border-b border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-textMain">Daftar Proyek Balada Media</h2>
+            <p class="text-xs text-textMuted">Klik "Buka Galeri" untuk langsung melihat portal klien.</p>
+          </div>
+          <button onclick="showToast('Sinkronisasi Google Drive API v3 siap dikonfigurasi.', 'info')" class="px-4 py-2 rounded-lg bg-surface border border-white/15 text-xs font-medium text-highlight hover:border-accent">
+            Sync Google Drive
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-bgSecondary/80 text-textMuted uppercase tracking-wider text-[10px]">
+              <tr>
+                <th class="px-5 py-3.5">Proyek</th>
+                <th class="px-5 py-3.5">Klien</th>
+                <th class="px-5 py-3.5">Seleksi</th>
+                <th class="px-5 py-3.5">Status</th>
+                <th class="px-5 py-3.5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="spaProjectsBody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== VIEW 3: CLIENT PORTAL (SPA) ==================== -->
+  <div id="clientView" class="hidden min-h-screen flex flex-col bg-bgPrimary text-textMain">
+    <header class="sticky top-0 z-40 h-16 glass border-b border-white/5 px-4 sm:px-6 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="switchAppView('landing')" class="w-9 h-9 rounded-lg bg-surface border border-accent/30 flex items-center justify-center text-accent hover:border-accent" title="Kembali ke Beranda">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        </button>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold truncate">Galeri Privat — <span id="spaClientToken" class="font-mono text-accent">BM-2026-001</span></p>
+          <p class="text-[11px] text-textMuted truncate">Pilih maksimal 4 foto favorit Anda</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <span class="px-3 py-1 rounded-full bg-accent/15 border border-accent/30 text-xs font-medium text-highlight">
+          <span id="spaClientCount">1</span> / 4 Dipilih
+        </span>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <div id="spaClientGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div class="glass rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p class="text-xs text-textMuted">Pilihan otomatis tersimpan di sesi ini.</p>
+        <button onclick="showToast('Seleksi final berhasil dikunci & dikirim ke editor!', 'success')" class="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-success text-bgPrimary text-xs font-semibold hover:opacity-90">
+          Kirim Seleksi Final
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: CLIENT TOKEN ==================== -->
+  <div id="clientModal" class="hidden fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass w-full max-w-md rounded-2xl p-6 sm:p-7 border border-accent/25 relative">
+      <button onclick="closeModal('clientModal')" class="absolute top-4 right-4 p-1.5 rounded-lg text-textMuted hover:text-textMain" aria-label="Tutup">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 class="text-lg font-semibold text-textMain mb-1">Akses Galeri Klien</h3>
+      <p class="text-sm text-textMuted mb-5">Masukkan token akses privat proyek Anda.</p>
+      <form onsubmit="handleClientToken(event)" class="space-y-4">
+        <div>
+          <label for="tokenInput" class="block text-xs font-medium text-textMuted mb-1.5">Token Proyek</label>
+          <input id="tokenInput" type="text" required placeholder="Contoh: BM-2026-001" class="w-full px-4 py-2.5 rounded-lg bg-bgPrimary border border-white/15 text-sm text-textMain placeholder:text-textMuted/50 focus:outline-none focus:border-accent" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-accent text-bgPrimary font-semibold text-sm hover:bg-highlight transition-colors">
+          Buka Galeri Privat
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN / EDITOR LOGIN ==================== -->
+  <div id="loginModal" class="hidden fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass w-full max-w-md rounded-2xl p-6 sm:p-7 border border-accent/25 relative">
+      <button onclick="closeModal('loginModal')" class="absolute top-4 right-4 p-1.5 rounded-lg text-textMuted hover:text-textMain" aria-label="Tutup">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 class="text-lg font-semibold text-textMain mb-1">Login Admin / Editor</h3>
+      <p class="text-sm text-textMuted mb-5">Masuk ke ruang kerja Balada Media.</p>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label for="emailInput" class="block text-xs font-medium text-textMuted mb-1.5">Email</label>
+          <input id="emailInput" type="email" required placeholder="maulanazulfahmi026@gmail.com" class="w-full px-4 py-2.5 rounded-lg bg-bgPrimary border border-white/15 text-sm text-textMain placeholder:text-textMuted/50 focus:outline-none focus:border-accent" />
+        </div>
+        <div>
+          <label for="passwordInput" class="block text-xs font-medium text-textMuted mb-1.5">Kata Sandi</label>
+          <input id="passwordInput" type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 rounded-lg bg-bgPrimary border border-white/15 text-sm text-textMain placeholder:text-textMuted/50 focus:outline-none focus:border-accent" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-accent text-bgPrimary font-semibold text-sm hover:bg-highlight transition-colors">
+          Masuk ke Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-[110] glass border border-accent/30 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 max-w-sm">
+    <i id="toastIcon" data-lucide="info" class="w-5 h-5 text-accent shrink-0"></i>
+    <p id="toastMessage" class="text-xs sm:text-sm text-textMain"></p>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Ubah APP_BASE_URL sesuai domain aplikasi Next.js Anda saat deploy
+    const APP_BASE_URL = window.location.origin;
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+    document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    let toastTimer;
+    function showToast(msg, type = 'info') {
+      const t = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMessage').textContent = msg;
+      icon.className = 'w-5 h-5 shrink-0 ' + (
+        type === 'success' ? 'text-success' :
+        type === 'warning' ? 'text-warning' : 'text-accent'
+      );
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function handleClientToken(e) {
+      e.preventDefault();
+      const token = document.getElementById('tokenInput').value.trim() || 'BM-2026-001';
+      closeModal('clientModal');
+      openClientPortalSPA(token);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value.trim() || 'maulanazulfahmi026@gmail.com';
+      closeModal('loginModal');
+      document.getElementById('dashUserEmail').textContent = email;
+      switchAppView('dashboard');
+      renderSpaProjects();
+      showToast(`Selamat datang, ${email}!`, 'success');
+    }
+
+    // ===== SPA NAVIGATION (100% BEKERJA TANPA 404 DI 1 FILE) =====
+    let spaDashRole = 'admin';
+    const spaProjects = [
+      { id: 'BM-2026-001', title: 'Wedding Rina & Dimas', client: 'Rina & Dimas', selected: 6, limit: 6, status: 'READY FOR EDITING' },
+      { id: 'BM-2026-002', title: 'Graduation Salsabila', client: 'Salsabila Putri', selected: 8, limit: 15, status: 'SELECTION IN PROGRESS' },
+      { id: 'BM-2026-003', title: 'Prewedding Bali', client: 'Fajar & Maya', selected: 25, limit: 25, status: 'ON EDITING' },
+    ];
+    const spaPhotos = [
+      { id: 'BM_0401.CR3', title: 'Opening Ceremony', selected: true },
+      { id: 'BM_0408.CR3', title: 'Bride Portrait', selected: false },
+      { id: 'BM_0415.CR3', title: 'Ring Exchange', selected: false },
+      { id: 'BM_0422.CR3', title: 'Golden Hour', selected: false },
+      { id: 'BM_0430.CR3', title: 'Family Stage', selected: false },
+      { id: 'BM_0439.CR3', title: 'First Dance', selected: false },
+    ];
+
+    function switchAppView(view) {
+      document.getElementById('landingView').classList.toggle('hidden', view !== 'landing');
+      document.getElementById('dashboardView').classList.toggle('hidden', view !== 'dashboard');
+      document.getElementById('clientView').classList.toggle('hidden', view !== 'client');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
+    function toggleDashRole() {
+      spaDashRole = spaDashRole === 'admin' ? 'editor' : 'admin';
+      document.getElementById('dashRoleLabel').textContent = spaDashRole.toUpperCase();
+      document.getElementById('dashSwitchTarget').textContent = spaDashRole === 'admin' ? 'Editor' : 'Admin';
+      showToast(`Beralih ke mode ${spaDashRole.toUpperCase()}.`, 'info');
+    }
+
+    function renderSpaProjects() {
+      document.getElementById('spaProjectsBody').innerHTML = spaProjects.map(p => `
+        <tr class="hover:bg-surface/30 transition-colors">
+          <td class="px-5 py-4"><p class="font-medium text-textMain">${p.title}</p><p class="text-[11px] font-mono text-accent">${p.id}</p></td>
+          <td class="px-5 py-4 text-textMuted">${p.client}</td>
+          <td class="px-5 py-4"><span class="font-medium text-textMain">${p.selected}</span> / ${p.limit}</td>
+          <td class="px-5 py-4"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-accent/15 text-highlight border border-accent/30">${p.status}</span></td>
+          <td class="px-5 py-4 text-right space-x-2 whitespace-nowrap">
+            <button onclick="openClientPortalSPA('${p.id}')" class="px-3 py-1 rounded bg-surface border border-white/15 text-highlight hover:border-accent">Buka Galeri</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openClientPortalSPA(token) {
+      document.getElementById('spaClientToken').textContent = token.toUpperCase();
+      switchAppView('client');
+      renderSpaClientGrid();
+    }
+
+    function renderSpaClientGrid() {
+      const count = spaPhotos.filter(p => p.selected).length;
+      document.getElementById('spaClientCount').textContent = count;
+      document.getElementById('spaClientGrid').innerHTML = spaPhotos.map(p => `
+        <button type="button" onclick="toggleSpaPhoto('${p.id}')" class="relative rounded-xl overflow-hidden border text-left transition-all ${p.selected ? 'border-accent ring-2 ring-accent/40' : 'border-white/10'}">
+          <div class="aspect-[4/3] bg-surface">
+            <img src="https://placehold.co/800x600/1c2738/7699C7?text=${encodeURIComponent(p.id)}" alt="${p.title}" class="w-full h-full object-cover" />
+          </div>
+          <div class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full flex items-center justify-center border ${p.selected ? 'bg-accent border-accent text-bgPrimary' : 'bg-black/50 border-white/30 text-transparent'}">✓</div>
+          <div class="p-3 bg-surface/95 flex items-center justify-between text-xs">
+            <span class="font-medium text-textMain">${p.title}</span>
+            <span class="font-mono text-textMuted">${p.id}</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function toggleSpaPhoto(id) {
+      const target = spaPhotos.find(p => p.id === id);
+      const count = spaPhotos.filter(p => p.selected).length;
+      if (!target.selected && count >= 4) {
+        showToast('Kuota maksimal 4 foto tercapai.', 'warning');
+        return;
+      }
+      target.selected = !target.selected;
+      renderSpaClientGrid();
+    }
+  </script>
+</body>
+</html>
